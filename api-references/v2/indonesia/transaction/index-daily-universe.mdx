@@ -1,13 +1,23 @@
 ---
-title: All IDX Index Closing Levels API (Daily)
+title: IDX, SGX & KLSE Index Closing Levels API (Daily)
 openapi: GET /v2/index-daily/
 sidebarTitle: Daily Full-Universe Index Close
-description: Pull the IHSG, LQ45, IDX30 and every other IDX index close for one trading day to build Indonesian market wraps and dashboards.
+description: Pull every index close for one trading day in one market — IHSG and LQ45 on IDX by default, or the Straits Times Index on SGX and the KLCI on KLSE — to build market wraps and dashboards.
 ---
 
-One call covers every index, instead of calling the per-index [Index Daily Transaction Data](https://docs.sectors.app/api-references/v2/indonesia/transaction/index-daily) endpoint once per index.
+Use the `market` parameter to choose between the IDX, SGX, KLSE and US index closes — `idx` by default. One call covers every index in that market, instead of calling the per-index [Index Daily Transaction Data](https://docs.sectors.app/api-references/v2/indonesia/transaction/index-daily) endpoint once per index.
 
-<Note>Defaults to the most recent trading day. Pass `date` (`YYYY-MM-DD`) to pull a specific day. Future dates return 400.</Note>
+<Note>Defaults to `market=idx` and to the most recent trading day **in that market** with a close for more than half of its indices. Pass `date` (`YYYY-MM-DD`) to pull a specific day. Future dates return 400.</Note>
+
+<Accordion title="Available markets">
+`idx` (default) — 16 IDX indices: IHSG, LQ45, IDX30, …
+
+`sgx` — STI, SGN50N, SGN50LN
+
+`klse` — KLSE
+
+`us` — SPX (S&P 500), NDX (Nasdaq-100)
+</Accordion>
 
 <Note>Indices with no recorded close for the requested day are omitted. </Note>
 

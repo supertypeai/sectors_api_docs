@@ -102,9 +102,11 @@ Some IDX screener features are **not available** for SGX due to data scope:
 
 <Accordion title="Examples">
 - `where=tags in ['dividend-yield-ttm-above-5-percent', '52-w-low']`
+- `where=indices in ['STI', 'SGN50N']`
 </Accordion>
 
 - **tags**: Analyst sentiment / classification tags
+- **indices**: SGX index memberships (e.g. `STI`, `SGN50N`); null for non-members. Filter with `in` operator. _(coverage: low (~14%, 81 of 583 SGX companies across 6 indices: STI, SGN50N, SGN50LN, SREITLSP, SGLC40CN, SIMSCI))_
 </Accordion>
 
 <Accordion title="JSON Object Fields (Most Recent Data)">
