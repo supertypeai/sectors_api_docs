@@ -6557,7 +6557,7 @@
         "/v2/index-daily/": {
             "get": {
                 "operationId": "index_daily_universe_retrieve",
-                "description": "One call covers every index, instead of calling the per-index [Index Daily Transaction Data](https://docs.sectors.app/api-references/v2/indonesia/transaction/index-daily) endpoint once per index.\n\n<Note>Defaults to the most recent trading day. Pass `date` (`YYYY-MM-DD`) to pull a specific day. Future dates return 400.</Note>\n\n<Note>Indices with no recorded close for the requested day are omitted. </Note>\n\n<Info>Costs 1 API credit.</Info>",
+                "description": "Use the `market` parameter to choose between the IDX, SGX, KLSE and US index closes — `idx` by default. One call covers every index in that market, instead of calling the per-index [Index Daily Transaction Data](https://docs.sectors.app/api-references/v2/indonesia/transaction/index-daily) endpoint once per index.\n\n<Note>Defaults to `market=idx` and to the most recent trading day **in that market** with a close for more than half of its indices. Pass `date` (`YYYY-MM-DD`) to pull a specific day. Future dates return 400.</Note>\n\n<Accordion title=\"Available markets\">\n`idx` (default) — 16 IDX indices: IHSG, LQ45, IDX30, …\n\n`sgx` — STI, SGN50N, SGN50LN\n\n`klse` — KLSE\n\n`us` — SPX (S&P 500), NDX (Nasdaq-100)\n</Accordion>\n\n<Note>Indices with no recorded close for the requested day are omitted. </Note>\n\n<Info>Costs 1 API credit.</Info>",
                 "summary": "Daily Full-Universe Index Close",
                 "parameters": [
                     {
@@ -6566,10 +6566,30 @@
                         "schema": {
                             "type": "string"
                         },
-                        "description": "Trading day to pull, in `YYYY-MM-DD` format. Defaults to the most recent trading day with data. Future dates return 400.",
+                        "description": "Trading day to pull, in `YYYY-MM-DD` format. Defaults to the most recent trading day with a close for more than half of the market's indices. Future dates return 400.",
                         "examples": {
                             "Example": {
                                 "value": "2025-05-02"
+                            }
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "market",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "idx",
+                                "klse",
+                                "sgx",
+                                "us"
+                            ],
+                            "default": "idx"
+                        },
+                        "description": "Market. Default `idx`.",
+                        "examples": {
+                            "Example": {
+                                "value": "idx"
                             }
                         }
                     }
@@ -6613,7 +6633,7 @@
                                 }
                             }
                         },
-                        "description": "Closing level of each IDX index on the requested day."
+                        "description": "Closing level of each index in the market on the requested day."
                     },
                     "400": {
                         "content": {
@@ -6655,12 +6675,12 @@
                     }
                 },
                 "x-mdx-path": "v2/indonesia/transaction/index-daily-universe",
-                "x-playground-summary": "Closing level of every IDX index on a single day.",
+                "x-playground-summary": "Closing level of every index in one market on a single day.",
                 "x-mint": {
                     "metadata": {
                         "sidebarTitle": "Daily Full-Universe Index Close",
-                        "title": "All IDX Index Closing Levels API (Daily)",
-                        "description": "Pull the IHSG, LQ45, IDX30 and every other IDX index close for one trading day to build Indonesian market wraps and dashboards."
+                        "title": "IDX, SGX & KLSE Index Closing Levels API (Daily)",
+                        "description": "Pull every index close for one trading day in one market — IHSG and LQ45 on IDX by default, or the Straits Times Index on SGX and the KLCI on KLSE — to build market wraps and dashboards."
                     }
                 }
             }
@@ -6668,7 +6688,7 @@
         "/v2/index-daily/{index_code}/": {
             "get": {
                 "operationId": "index_daily_retrieve",
-                "description": "<Note>Earliest available data is from **January 2, 2019**.</Note>\n\n<Accordion title=\"Available index codes\">\n`ftse`, `idx30`, `idxbumn20`, `idxesgl`, `idxg30`, `idxhidiv20`, `idxq30`, `idxv30`, `ihsg`, `jii70`, `kompas100`, `lq45`, `sminfra18`, `srikehati`, `sti`, `economic30`, `idxvesta28`\n</Accordion>\n\n<Note>Date range: defaults to last 30 days. Max window 90 days; wider ranges are clamped to the most recent 90 days ending at `end`. Future `end` dates return 400.</Note>\n\n<Info>Costs 1 API credit.</Info>",
+                "description": "<Note>Earliest available data is from **January 2, 2019**, or **January 4, 2021** for `spx` and `ndx`.</Note>\n\n<Accordion title=\"Available index codes\">\nIDX: `ftse`, `idx30`, `idxbumn20`, `idxesgl`, `idxg30`, `idxhidiv20`, `idxq30`, `idxv30`, `ihsg`, `jii70`, `kompas100`, `lq45`, `sminfra18`, `srikehati`, `economic30`, `idxvesta28`\n\nSGX: `sti` (Straits Times Index), `sgn50n` (iEdge Singapore Next 50 Index (NTR)), `sgn50ln` (iEdge Singapore Next 50 Liquidity Weighted Index (NTR))\n\nKLSE: `klse` (Bursa Malaysia)\n\nUS: `spx` (S&P 500), `ndx` (Nasdaq-100)\n</Accordion>\n\n<Note>For a whole market in one call, use [Index Daily Universe](https://docs.sectors.app/api-references/v2/indonesia/transaction/index-daily-universe) with `market=idx` (default), `market=sgx`, `market=klse`, or `market=us`.</Note>\n\n<Note>Date range: defaults to last 30 days. Max window 90 days; wider ranges are clamped to the most recent 90 days ending at `end`. Future `end` dates return 400.</Note>\n\n<Info>Costs 1 API credit.</Info>",
                 "summary": "Index Daily Transaction Data",
                 "parameters": [
                     {
@@ -6800,7 +6820,7 @@
                     }
                 },
                 "x-mdx-path": "v2/indonesia/transaction/index-daily",
-                "x-playground-summary": "Daily values for one IDX index over a date range.",
+                "x-playground-summary": "Daily values for one index over a date range.",
                 "x-mint": {
                     "metadata": {
                         "sidebarTitle": "Index Daily Transaction Data",
@@ -7870,7 +7890,7 @@
         "/v2/mining/commodities/{commodity_name}/price/": {
             "get": {
                 "operationId": "mining_commodities_price_retrieve",
-                "description": "Data is monthly (bi-weekly for recent Coal entries).\n\n<Note>Use [List Commodities](https://docs.sectors.app/api-references/v2/mining/commodities-trade/commodities) to discover all available commodity names.</Note>\n\n<Warning>Requesting more than 3 years will return a 400 error.</Warning>\n\n<Info>Costs 1 API credit.</Info>",
+                "description": "Data is monthly (bi-weekly for recent Coal entries).\n\nEach record's `price` is in `currency` per `price_unit`, which differs by commodity: gold and silver are per troy ounce (`troy_oz`), most others per tonne (`t`).\n\n<Warning>Every series except `Gold` and `Silver` comes from Minerba (ESDM), whose price page has been offline for maintenance. Those series currently end at 15 February 2026 and will be backfilled once Minerba is back. `Gold` and `Silver` are World Bank monthly averages and are current.</Warning>\n\n<Note>Use [List Commodities](https://docs.sectors.app/api-references/v2/mining/commodities-trade/commodities) to discover all available commodity names.</Note>\n\n<Warning>Requesting more than 3 years will return a 400 error.</Warning>\n\n<Info>Costs 1 API credit.</Info>",
                 "summary": "Commodity Price History",
                 "parameters": [
                     {
@@ -7937,7 +7957,9 @@
                                             {
                                                 "name": "Coal",
                                                 "date": "2024-01-01",
-                                                "price_usd_per_ton": 125.85
+                                                "price": 125.85,
+                                                "currency": "USD",
+                                                "price_unit": "t"
                                             }
                                         ],
                                         "summary": "Commodity Price",
@@ -8350,7 +8372,7 @@
         "/v2/mining/companies/financials/{slug}/": {
             "get": {
                 "operationId": "mining_companies_financials_retrieve",
-                "description": "All monetary values are in USD millions. When `year` is omitted, data for the latest available year is returned.\n\n<Info>Costs 1 API credit.</Info>",
+                "description": "All monetary values are in US dollars. When `year` is omitted, data for the latest available year is returned.\n\n<Info>Costs 1 API credit.</Info>",
                 "summary": "Mining Company Financials",
                 "parameters": [
                     {
@@ -8434,7 +8456,7 @@
                                 }
                             }
                         },
-                        "description": "Financial data for the requested year in USD millions."
+                        "description": "Financial data for the requested year in US dollars."
                     },
                     "404": {
                         "content": {
@@ -8605,7 +8627,7 @@
         "/v2/mining/companies/performance/{slug}/": {
             "get": {
                 "operationId": "mining_companies_performance_retrieve",
-                "description": "When `year` is omitted, data for the latest available year is returned.\n\n<Info>Costs 1 API credit.</Info>",
+                "description": "When `year` is omitted, data for the latest available year is returned.\n\nProduction and sales volumes are in the unit given by `commodity_stats.unit`. Keys inside `resources_reserves` carry their unit as a suffix:\n\n- `_Mt`: million tonnes (ore, or contained copper for `Cu_*_Mt`)\n- `_wmt` / `_dmt` (nickel ore): **million** wet / dry metric tonnes\n- `_Kt` (contained nickel and cobalt): thousand tonnes\n- `_koz`: thousand troy ounces\n- `_g_per_ton`: grams per tonne; `_pct`: percent\n\n<Info>Costs 1 API credit.</Info>",
                 "summary": "Mining Company Performance",
                 "parameters": [
                     {
@@ -9049,7 +9071,7 @@
         "/v2/mining/global-commodity/": {
             "get": {
                 "operationId": "mining_global_commodity_retrieve",
-                "description": "At least one of `commodity_type` or `country` must be provided.\n\n<Note>Available `commodity_type` values: `Coal`, `Gold`, `Nickel`, `Copper`, `Bauxite`.</Note>\n\n<Info>Costs 1 API credit.</Info>",
+                "description": "At least one of `commodity_type` or `country` must be provided.\n\n<Note>Available `commodity_type` values: `Coal`, `Gold`, `Nickel`, `Copper`, `Bauxite`.</Note>\n\n`production_volume` is in the row's `production_volume_unit`: `Mt` for coal and bauxite, `kt` for nickel and copper, `t` for gold. Nickel and copper are **contained metal** from mine production, so nickel here is not comparable with [Total Commodity Production](https://docs.sectors.app/api-references/v2/mining/sites-production/commodity-production), which reports nickel ore.\n\n`resources_reserves`, `resources_reserves_share` and `export_import_usd` are only filled for coal, and not for every coal country. Any field without data is `null`.\n\n<Info>Costs 1 API credit.</Info>",
                 "summary": "Global Commodity Data",
                 "parameters": [
                     {
@@ -9119,20 +9141,54 @@
                                     "GlobalCommodityData": {
                                         "value": [
                                             {
-                                                "country": "Albania",
+                                                "country": "Indonesia",
                                                 "commodity_type": "Coal",
-                                                "resources_reserves": null,
-                                                "resources_reserves_share": null,
-                                                "resources_reserves_unit": null,
-                                                "export_import_usd": {
-                                                    "2023": {
-                                                        "export": null,
-                                                        "import": null
+                                                "resources_reserves": {
+                                                    "2020": {
+                                                        "anthracite_and_bituminous": 23141,
+                                                        "sub_bituminous_and_lignite": 11728
                                                     }
                                                 },
-                                                "production_volume": null,
-                                                "production_share": null,
-                                                "production_volume_unit": null
+                                                "resources_reserves_share": {
+                                                    "2020": {
+                                                        "anthracite_and_bituminous": 3.07,
+                                                        "sub_bituminous_and_lignite": 3.66
+                                                    }
+                                                },
+                                                "resources_reserves_unit": "Mt",
+                                                "export_import_usd": {
+                                                    "2023": {
+                                                        "export": 34592076999.68,
+                                                        "import": 3411265393.0
+                                                    }
+                                                },
+                                                "production_volume": {
+                                                    "2014": 458.1,
+                                                    "2015": 461.6,
+                                                    "2016": 456.2,
+                                                    "2017": 461.2,
+                                                    "2018": 557.8,
+                                                    "2019": 616.2,
+                                                    "2020": 563.7,
+                                                    "2021": 614.0,
+                                                    "2022": 687.4,
+                                                    "2023": 775.2,
+                                                    "2024": 836.1
+                                                },
+                                                "production_share": {
+                                                    "2014": 5.74,
+                                                    "2015": 5.95,
+                                                    "2016": 6.27,
+                                                    "2017": 6.16,
+                                                    "2018": 7.13,
+                                                    "2019": 7.78,
+                                                    "2020": 7.47,
+                                                    "2021": 7.69,
+                                                    "2022": 7.98,
+                                                    "2023": 8.71,
+                                                    "2024": 9.28
+                                                },
+                                                "production_volume_unit": "Mt"
                                             }
                                         ],
                                         "summary": "Global Commodity Data",
@@ -9350,7 +9406,7 @@
                         "schema": {
                             "type": "boolean"
                         },
-                        "description": "When `true`, only return auctions where the `participant` passed qualification. Requires `participant`.",
+                        "description": "`true` returns auctions where the `participant` passed pre-qualification (`Lolos`); `false` returns those where it did not (`Tidak Lolos`). Requires `participant`.",
                         "examples": {
                             "Example": {
                                 "value": true
@@ -9612,7 +9668,7 @@
         "/v2/mining/licenses/": {
             "get": {
                 "operationId": "mining_licenses_retrieve",
-                "description": "Licenses are sourced from the ESDM Minerba portal.\n\n<Note>Top `commodity_type` values: `Coal`, `Nickel`, `Non-Metallic Mineral`, `Sand/Stone/Gravel`, `Limestone`, `Gold`, `Tin`, `Iron`, `Bauxite`, `Clay`, `Copper`.</Note>\n\nPrefix `order_by` with `-` for descending order. Default sort: `license_expiry_date` (soonest expiring first).\n\n<Info>Costs 1 API credit.</Info>",
+                "description": "Licenses are sourced from the ESDM Minerba portal.\n\n<Note>Top `commodity_type` values: `Coal`, `Nickel`, `Non-Metallic Mineral`, `Sand, Stone, Gravel`, `Limestone`, `Gold`, `Tin`, `Iron`, `Bauxite`, `Clay`, `Copper`. `Sand, Stone, Gravel` is one value, commas included.</Note>\n\nPrefix `order_by` with `-` for descending order. Default sort: `license_expiry_date` (soonest expiring first).\n\n<Info>Costs 1 API credit.</Info>",
                 "summary": "Mining Licenses",
                 "parameters": [
                     {
@@ -9820,7 +9876,7 @@
                         "schema": {
                             "type": "boolean"
                         },
-                        "description": "Filter by Clear & Clean status. Case-insensitive.",
+                        "description": "`true` returns Clear & Clean (CNC) licenses, `false` returns the rest. A license is CNC when its `cnc` value is `CNC` or `CNC-<n>`, e.g. `CNC-1` or `CNC-27`.",
                         "examples": {
                             "Example": {
                                 "value": true
@@ -10053,7 +10109,7 @@
         "/v2/mining/resources-reserves/{province}/": {
             "get": {
                 "operationId": "mining_resources_reserves_retrieve_2",
-                "description": "Data is nested by year, then by commodity. Each commodity entry contains the full breakdown: `exploration_target`, `total_inventory`, `resources`, `reserves`, and `unit`.\n\n<Note>Available `commodity_type` values: `Coal`, `Gold`, `Silver`, `Copper`, `Nickel`, `Cobalt`, `Tin`.</Note>\n\n<Info>Costs 1 API credit.</Info>",
+                "description": "Data is nested by year, then by commodity. There is no `unit` field: each key ends in its unit, and the keys differ between coal and metals.\n\n- **Coal**, in million tonnes (`_Mt`): `exploration_target_Mt`, `total_inventory_Mt`, `inferred_resources_Mt`, `indicated_resources_Mt`, `measured_resources_Mt`, `total_resources_Mt`, `total_resources_verify_Mt`, `total_reserves_Mt` and `total_reserves_verify_Mt`. The `_verify` keys are the verified part of each total.\n- **Metals**, in thousand tonnes (`_kt`): `inferred_resources_kt`, `indicated_resources_kt`, `measured_resources_kt`, `total_resources_kt`, `probable_reserves_kt`, `proven_reserves_kt` and `total_reserves_kt` are the contained metal. Each has an `ore_` counterpart (e.g. `ore_total_resources_kt`) giving the tonnage of ore that metal is in.\n\n<Note>Available `commodity_type` values: `Coal`, `Gold`, `Silver`, `Copper`, `Nickel`, `Cobalt`, `Tin`.</Note>\n\n<Info>Costs 1 API credit.</Info>",
                 "summary": "Resources & Reserves Detail",
                 "parameters": [
                     {
@@ -10169,6 +10225,22 @@
                                                         "total_resources_verify_Mt": 12376.75,
                                                         "total_reserves_Mt": 4066.94,
                                                         "total_reserves_verify_Mt": 3644.19
+                                                    },
+                                                    "Nickel": {
+                                                        "ore_inferred_resources_kt": 24128.0,
+                                                        "inferred_resources_kt": 186.625,
+                                                        "ore_indicated_resources_kt": 46305.0,
+                                                        "indicated_resources_kt": 331.566,
+                                                        "ore_measured_resources_kt": 0.0,
+                                                        "measured_resources_kt": 0.0,
+                                                        "ore_total_resources_kt": 70433.0,
+                                                        "total_resources_kt": 518.19,
+                                                        "ore_probable_reserves_kt": 121655.0,
+                                                        "probable_reserves_kt": 760.179,
+                                                        "ore_proven_reserves_kt": 0.0,
+                                                        "proven_reserves_kt": 0.0,
+                                                        "ore_total_reserves_kt": 121655.0,
+                                                        "total_reserves_kt": 760.179
                                                     }
                                                 }
                                             }
@@ -10198,13 +10270,13 @@
                                 "examples": {
                                     "NotFound": {
                                         "value": {
-                                            "error": "Province not found or no data for given filters."
+                                            "error": "Province not found."
                                         }
                                     }
                                 }
                             }
                         },
-                        "description": "Province not found or no data for given filters."
+                        "description": "Province not found."
                     },
                     "429": {
                         "content": {
@@ -10644,7 +10716,7 @@
         "/v2/mining/sites/{slug}/": {
             "get": {
                 "operationId": "mining_sites_retrieve_2",
-                "description": "Use [Mining Sites](https://docs.sectors.app/api-references/v2/mining/sites-production/mining-sites) to discover site slugs.\n\n<Info>Costs 1 API credit.</Info>",
+                "description": "Use [Mining Sites](https://docs.sectors.app/api-references/v2/mining/sites-production/mining-sites) to discover site slugs.\n\nA slug can cover several records: one per year, and for a few sites one per commodity (Batu Hijau reports copper and gold) or per company (Pomalaa is mined by both Antam and Vale). Use `year`, `commodity_type` and `company` to pick one; they take the same values as the matching fields in Mining Sites. Without them you get the latest year, then the first commodity and company alphabetically. `available_records` lists every record under the slug.\n\n`production_volume` is in the site's `unit`. Keys inside `resources_reserves` carry their unit as a suffix: `_Mt` is million tonnes; for nickel sites (`limonite` / `saprolite`), `_wmt` / `_dmt` are **million** wet / dry metric tonnes of ore and `_Kt` is thousand tonnes of contained nickel or cobalt; `_koz` is thousand troy ounces.\n\n<Info>Costs 1 API credit.</Info>",
                 "summary": "Mining Site Detail",
                 "parameters": [
                     {
@@ -10658,6 +10730,47 @@
                         "examples": {
                             "Example": {
                                 "value": "batubara-benhes-3"
+                            }
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "commodity_type",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Commodity, for sites that report more than one. Case-insensitive.",
+                        "examples": {
+                            "Example": {
+                                "value": "Copper"
+                            }
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "company",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Company slug, for site names shared by more than one company.",
+                        "examples": {
+                            "Example": {
+                                "value": "pt-vale-indonesia"
+                            }
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "year",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1900,
+                            "maximum": 2026
+                        },
+                        "description": "Reporting year. Defaults to the site's latest year.",
+                        "examples": {
+                            "Example": {
+                                "value": 2024
                             }
                         }
                     }
@@ -10702,7 +10815,14 @@
                                             },
                                             "company_slug": "pt-bumi-kaliman-sejahtera",
                                             "company_name": "PT Bumi Kaliman Sejahtera",
-                                            "slug": "batubara-benhes-3"
+                                            "slug": "batubara-benhes-3",
+                                            "available_records": [
+                                                {
+                                                    "year": 2024,
+                                                    "commodity_type": "Coal",
+                                                    "company_slug": "pt-bumi-kaliman-sejahtera"
+                                                }
+                                            ]
                                         },
                                         "summary": "Mining Site Detail",
                                         "x-example-request": {
@@ -10771,7 +10891,7 @@
         "/v2/mining/total-production/": {
             "get": {
                 "operationId": "mining_total_production_retrieve",
-                "description": "Results include all years, ordered by year descending.\n\n<Note>Available `commodity_type` values: `Coal`, `Nickel`, `Gold`, `Copper`.</Note>\n\n<Info>Costs 1 API credit.</Info>",
+                "description": "Results include all years, ordered by year descending.\n\n<Note>Available `commodity_type` values: `Coal`, `Nickel`, `Gold`, `Copper`.</Note>\n\nWhat each commodity measures (Indonesia, from BPS):\n\n| `commodity_type` | `unit` | Measure |\n| --- | --- | --- |\n| `Coal` | `Mt` | Coal mined |\n| `Nickel` | `Mt` | Nickel **ore** mined, not contained nickel |\n| `Copper` | `kt` | Copper **concentrate**, not contained copper |\n| `Gold` | `t` | Gold produced |\n\nNickel here is ore tonnage, so it is not comparable with [Global Commodity Data](https://docs.sectors.app/api-references/v2/mining/commodities-trade/global-commodity), which reports contained nickel.\n\nBPS publishes no 2016 figures for copper, gold or nickel, so those years are absent and 2017's `prev_year_volume` and `yoy_change_percent` are `null`.\n\n<Info>Costs 1 API credit.</Info>",
                 "summary": "Total Commodity Production",
                 "parameters": [
                     {
@@ -11714,7 +11834,7 @@
         "/v2/sgx/companies/": {
             "get": {
                 "operationId": "sgx_companies_retrieve",
-                "description": "Supports both structured SQL-like queries (`where`, `order_by`) and natural language queries (`q`). Returns a paginated list of companies.\n\n**Query modes** (mutually exclusive — `q` overrides all others):\n- `q`: Natural language, e.g. `top 5 SGX banks by market cap`\n- `where` + `order_by`: SQL-like structured query\n\n<Note>SGX symbol: 3-4 characters (letters or digits), optional `.SI` suffix on input. E.g. `D05`, `U11`, `Z74`, `TCPD`. Output always carries the `.SI` suffix.</Note>\n\n<Note>SGX sector column contains duplicate variants (e.g. `Consumer Cyclical` / `Consumer Cyclicals`, `Financial Services` / `Financials`, `Real Estate` / `Properties & Real Estate` / `REIT`) pending upstream cleanup. To capture all matching companies, query with `OR` (e.g. `sector = 'Real Estate' OR sector = 'Properties & Real Estate' OR sector = 'REIT'`).</Note>\n\n<Accordion title=\"Smart FY Handling\">\nTo account for reporting lags, 'latest year' queries made between January and April default to the previous audited year (e.g. a query in early 2026 uses 2024 data).\n</Accordion>\n\n<Accordion title=\"Syntax and Operators\">\n**Operators:** `=`, `!=`, `>`, `>=`, `<`, `<=`, `like`, `in`\n\n**Logic:** combine conditions with `and` and `or`\n\n**String values:** use single or double quotes — `sector = 'Technology'`\n\n**Lists (for `in`):** `tags in ['blue-chip', 'dividend']`\n</Accordion>\n\n<Accordion title=\"Yearly Data\">\nAccess historical data using bracket notation: `field[YYYY]`\n\nExamples: `revenue[2023] > 1000000000` or `total_yield[2024] > 0.05`\n\n**Note:** SGX data is annual only — there is no quarterly data.\n</Accordion>\n\n<Accordion title=\"Arithmetic Expressions\">\nPerform calculations within your query on both sides of a condition.\n\nExamples: `earnings[2024] > earnings[2023] * 1.25` or `revenue[2024] / revenue[2023] > 1.5`\n</Accordion>\n\n<Accordion title=\"SGX-Specific Limitations\">\nSome IDX screener features are **not available** for SGX due to data scope:\n\n- **No affiliates or executive shareholdings**. Person and entity searches work through `management_name` and `major_shareholders_name` instead.\n- **No `free_float` field**.\n- **No quarterly data** — only annual fields like `revenue[2024]`.\n- **Coverage caveats**: yearly fields marked `[Big caps only]` are populated only for ~22 large-caps; fields marked `[Banks only]` are populated only for DBS / OCBC / UOB.\n</Accordion>\n\n<Accordion title=\"Available Fields\">\n<AccordionGroup>\n\n<Accordion title=\"Direct Fields (Top-level columns)\">\n**How to Use:** Query these fields directly using standard operators (`=`, `!=`, `>`, `<`, `LIKE`, `IN`). String comparisons are case-insensitive.\n\n<Accordion title=\"Examples\">\n- `where=market_cap > 10000000000`\n- `where=company_name like '%bank%'`\n- `where=sector = 'REIT' and listing_date > '2010-01-01'`\n</Accordion>\n\n- **symbol**: SGX ticker symbol (3-4 characters, e.g. `D05`, `U11`, `Z74`, `TCPD`; accepts optional `.SI` suffix on input, always returned with it)\n- **company_name**: Full registered company name\n- **sector**: SGX sector classification. NB: source data contains duplicate labels (e.g. `Consumer Cyclical` vs `Consumer Cyclicals`, `Financial Services` vs `Financials`) — pending upstream cleanup.\n- **sub_sector**: SGX sub-sector classification (126 distinct values)\n- **market_cap**: Market capitalisation in SGD\n- **volume**: Recent average daily trading volume (shares)\n- **last_close_price**: Most recent close price in SGD\n- **employee_num**: Total number of employees\n- **listing_date**: Date the company was first listed on SGX\n- **eps_current**: Most recent earnings per share in SGD, which can differ from the reported annual figure in `eps[YYYY]`\n- **beta**: Beta vs SGX market\n- **gross_margin**: Gross profit margin (decimal, e.g. 0.45 = 45%)\n- **operating_margin**: Operating profit margin (decimal)\n- **net_profit_margin**: Net profit margin (decimal)\n- **quick_ratio**: Quick ratio (acid test)\n- **current_ratio**: Current ratio\n- **debt_to_equity**: Debt-to-equity ratio\n- **one_year_eps_growth**: 1-year EPS growth (decimal)\n- **one_year_sales_growth**: 1-year sales (revenue) growth (decimal)\n- **forward_dividend**: Forward annual dividend per share in SGD\n- **forward_dividend_yield**: Forward annual dividend yield (decimal)\n- **dividend_ttm**: Trailing-twelve-month dividend per share in SGD\n- **dividend_yield_5y_avg**: 5-year average dividend yield (decimal)\n- **dividend_growth_rate**: Year-over-year dividend growth rate (decimal)\n- **payout_ratio**: Dividend payout ratio (decimal)\n- **change_1d**: 1-day price change (decimal)\n- **change_7d**: 7-day price change (decimal)\n- **change_1m**: 1-month price change (decimal)\n- **change_ytd**: Year-to-date price change (decimal)\n- **change_1y**: 1-year price change (decimal)\n- **change_3y**: 3-year price change (decimal)\n</Accordion>\n\n<Accordion title=\"Array Fields\">\n**How to Use:** Query using the `in` operator to check if any of the provided values exist in the array.\n\n<Accordion title=\"Examples\">\n- `where=tags in ['dividend-yield-ttm-above-5-percent', '52-w-low']`\n</Accordion>\n\n- **tags**: Analyst sentiment / classification tags\n</Accordion>\n\n<Accordion title=\"JSON Object Fields (Most Recent Data)\">\n**How to Use:** Query as if they were direct fields — the parser automatically extracts the value from the underlying JSON.\n\n<Accordion title=\"Examples\">\n- `where=last_close_price < all_time_high_price * 0.5`\n- `where=ytd_low_date > '2026-06-01'`\n</Accordion>\n\n- **ytd_low_price**: Year-to-date lowest closing price in SGD\n- **ytd_low_date**: Date of the year-to-date lowest closing price\n- **ytd_high_price**: Year-to-date highest closing price in SGD\n- **ytd_high_date**: Date of the year-to-date highest closing price\n- **52_w_low_price**: 52-week lowest closing price in SGD\n- **52_w_low_date**: Date of the 52-week lowest closing price\n- **52_w_high_price**: 52-week highest closing price in SGD\n- **52_w_high_date**: Date of the 52-week highest closing price\n- **90_d_low_price**: 90-day lowest closing price in SGD\n- **90_d_low_date**: Date of the 90-day lowest closing price\n- **90_d_high_price**: 90-day highest closing price in SGD\n- **90_d_high_date**: Date of the 90-day highest closing price\n- **all_time_low_price**: All-time lowest closing price in SGD\n- **all_time_low_date**: Date of the all-time lowest closing price\n- **all_time_high_price**: All-time highest closing price in SGD\n- **all_time_high_date**: Date of the all-time highest closing price\n- **pe_ttm**: Price-to-earnings ratio. TTM label; upstream data is annual until fixed.\n- **pb_mrq**: Price-to-book ratio (most recent quarter)\n- **ps_ttm**: Price-to-sales ratio. TTM label; upstream data is annual until fixed.\n- **dar_mrq**: Debt-to-assets ratio (most recent quarter)\n- **der_mrq**: Debt-to-equity ratio (most recent quarter)\n- **roa_ttm**: Return on assets. TTM label; upstream data is annual until fixed.\n- **roe_ttm**: Return on equity. TTM label; upstream data is annual until fixed.\n- **total_assets_mrq**: Total assets in SGD (most recent quarter)\n- **total_equity_mrq**: Total shareholders equity in SGD (most recent quarter)\n- **total_revenue_mrq**: Total revenue in SGD (most recent quarter)\n- **earnings_mrq**: Net profit/loss in SGD (most recent quarter)\n- **total_liabilities_mrq**: Total liabilities in SGD (most recent quarter)\n- **yearly_mcap_change**: Year-over-year market cap change as a decimal\n</Accordion>\n\n<Accordion title=\"Yearly JSON Fields (Historical & Forecast Data)\">\n**How to Use:** Must use bracket notation `field[YYYY]` to access data for a specific year. Supports all numeric operators, field-to-field comparisons, and arithmetic expressions.\n\n<Accordion title=\"Examples\">\n- `where=revenue[2024] > revenue[2023] * 1.2`\n- `where=total_yield[2024] > 0.05 and eps_growth[2024] > 0.1`\n</Accordion>\n\n- **revenue**: Annual revenue in SGD. Use: `revenue[2024]`.\n- **earnings**: Annual net profit/loss in SGD. Use: `earnings[2024]`.\n- **total_dividend**: Total dividends paid per share for the year (SGD). Use: `total_dividend[2024]`.\n- **total_yield**: Total dividend yield for the year (decimal). Use: `total_yield[2024]`.\n- **eps**: Earnings per share for the year in SGD. Use: `eps[2024]`.\n- **eps_growth**: Year-over-year EPS growth rate (decimal). Use: `eps_growth[2024]`.\n- **pe**: Price-to-earnings ratio for the year. Use: `pe[2024]`.\n- **pb**: Price-to-book ratio for the year. Use: `pb[2024]`.\n- **ps**: Price-to-sales ratio for the year. Use: `ps[2024]`.\n- **pcf**: Price-to-cash-flow ratio for the year. Use: `pcf[2024]`.\n- **peg**: Price/earnings-to-growth ratio for the year. Use: `peg[2024]`.\n- **enterprise_to_ebitda**: Enterprise value to EBITDA for the year. Use: `enterprise_to_ebitda[2024]`.\n- **enterprise_to_revenue**: Enterprise value to revenue for the year. Use: `enterprise_to_revenue[2024]`.\n- **pb_peer_avg**: Peer average price-to-book ratio for the year. Use: `pb_peer_avg[2024]`.\n- **pe_peer_avg**: Peer average price-to-earnings ratio for the year. Use: `pe_peer_avg[2024]`.\n- **ps_peer_avg**: Peer average price-to-sales ratio for the year. Use: `ps_peer_avg[2024]`.\n- **operating_cash_flow**: Operating cash flow in SGD. Use: `operating_cash_flow[2024]`. _(coverage: Big caps only)_\n- **investing_cash_flow**: Investing cash flow in SGD. Use: `investing_cash_flow[2024]`. _(coverage: Big caps only)_\n- **financing_cash_flow**: Financing cash flow in SGD. Use: `financing_cash_flow[2024]`. _(coverage: Big caps only)_\n- **free_cash_flow**: Free cash flow in SGD. Use: `free_cash_flow[2024]`. _(coverage: Big caps only)_\n- **net_cash_flow**: Net cash flow in SGD. Use: `net_cash_flow[2024]`. _(coverage: Big caps only)_\n- **capital_expenditure**: Capital expenditure in SGD. Use: `capital_expenditure[2024]`. _(coverage: Big caps only)_\n- **ebit**: EBIT (earnings before interest and tax) in SGD. Use: `ebit[2024]`. _(coverage: Big caps only)_\n- **ebitda**: EBITDA in SGD. Use: `ebitda[2024]`. _(coverage: Big caps only)_\n- **gross_income**: Gross income in SGD. Use: `gross_income[2024]`. _(coverage: Big caps only)_\n- **cost_of_revenue**: Cost of revenue in SGD. Use: `cost_of_revenue[2024]`. _(coverage: Big caps only)_\n- **operating_income**: Operating income in SGD. Use: `operating_income[2024]`. _(coverage: Big caps only)_\n- **operating_expense**: Operating expense in SGD. Use: `operating_expense[2024]`. _(coverage: Big caps only)_\n- **pretax_income**: Pre-tax income in SGD. Use: `pretax_income[2024]`. _(coverage: Big caps only)_\n- **income_taxes**: Income taxes paid in SGD. Use: `income_taxes[2024]`. _(coverage: Big caps only)_\n- **total_asset**: Total assets in SGD. Use: `total_asset[2024]`. _(coverage: Big caps only)_\n- **total_equity**: Total equity in SGD. Use: `total_equity[2024]`. _(coverage: Big caps only)_\n- **total_liabilities**: Total liabilities in SGD. Use: `total_liabilities[2024]`. _(coverage: Big caps only)_\n- **working_capital**: Working capital in SGD. Use: `working_capital[2024]`. _(coverage: Big caps only)_\n- **total_current_asset**: Total current assets in SGD. Use: `total_current_asset[2024]`. _(coverage: Big caps only)_\n- **total_non_current_asset**: Total non-current assets in SGD. Use: `total_non_current_asset[2024]`. _(coverage: Big caps only)_\n- **net_interest_income**: Net interest income in SGD. Use: `net_interest_income[2024]`. _(coverage: Banks only)_\n- **interest_income**: Total interest income in SGD. Use: `interest_income[2024]`. _(coverage: Banks only)_\n- **interest_expense**: Total interest expense in SGD. Use: `interest_expense[2024]`. _(coverage: Banks only)_\n- **net_fee_and_commission_income**: Net fee and commission income in SGD. Use: `net_fee_and_commission_income[2024]`. _(coverage: Banks only)_\n- **net_trading_income**: Net trading income in SGD. Use: `net_trading_income[2024]`. _(coverage: Banks only)_\n- **net_loan**: Net loans outstanding in SGD. Use: `net_loan[2024]`. _(coverage: Banks only)_\n- **gross_loan**: Gross loans outstanding in SGD. Use: `gross_loan[2024]`. _(coverage: Banks only)_\n- **total_deposit**: Total customer deposits in SGD. Use: `total_deposit[2024]`. _(coverage: Banks only)_\n- **core_capital_tier1**: Core capital (Tier 1) in SGD. Use: `core_capital_tier1[2024]`. _(coverage: Banks only)_\n- **total_risk_weighted_asset**: Total risk-weighted assets in SGD. Use: `total_risk_weighted_asset[2024]`. _(coverage: Banks only)_\n</Accordion>\n\n<Accordion title=\"JSON List Fields\">\n**How to Use:** The query checks if **any** object in the list matches the condition. Use `=` or `like` for strings, numeric operators for numbers.\n\n<Accordion title=\"Examples\">\n- `where=major_shareholders_name like '%Temasek%' and major_shareholders_share_percentage > 0.1`\n- `where=management_position like '%Chief Executive%'`\n</Accordion>\n\n- **management_name**: Filter by the name of a current director or executive. Use `like` operator.\n- **management_position**: Filter by the position or title of a current director or executive. Use `like` operator.\n- **major_shareholders_name**: Filter by major shareholder name. Use `like` operator.\n- **major_shareholders_share_value**: Filter by major shareholder share value in SGD.\n- **major_shareholders_share_amount**: Filter by major shareholder number of shares.\n- **major_shareholders_share_percentage**: Filter by major shareholder ownership percentage.\n</Accordion>\n\n</AccordionGroup>\n</Accordion>\n\n<Info>Costs 1 API credit for structured queries. Using the natural-language `?q=` parameter costs 3 API credits.</Info>",
+                "description": "Supports both structured SQL-like queries (`where`, `order_by`) and natural language queries (`q`). Returns a paginated list of companies.\n\n**Query modes** (mutually exclusive — `q` overrides all others):\n- `q`: Natural language, e.g. `top 5 SGX banks by market cap`\n- `where` + `order_by`: SQL-like structured query\n\n<Note>SGX symbol: 3-4 characters (letters or digits), optional `.SI` suffix on input. E.g. `D05`, `U11`, `Z74`, `TCPD`. Output always carries the `.SI` suffix.</Note>\n\n<Note>SGX sector column contains duplicate variants (e.g. `Consumer Cyclical` / `Consumer Cyclicals`, `Financial Services` / `Financials`, `Real Estate` / `Properties & Real Estate` / `REIT`) pending upstream cleanup. To capture all matching companies, query with `OR` (e.g. `sector = 'Real Estate' OR sector = 'Properties & Real Estate' OR sector = 'REIT'`).</Note>\n\n<Accordion title=\"Smart FY Handling\">\nTo account for reporting lags, 'latest year' queries made between January and April default to the previous audited year (e.g. a query in early 2026 uses 2024 data).\n</Accordion>\n\n<Accordion title=\"Syntax and Operators\">\n**Operators:** `=`, `!=`, `>`, `>=`, `<`, `<=`, `like`, `in`\n\n**Logic:** combine conditions with `and` and `or`\n\n**String values:** use single or double quotes — `sector = 'Technology'`\n\n**Lists (for `in`):** `tags in ['blue-chip', 'dividend']`\n</Accordion>\n\n<Accordion title=\"Yearly Data\">\nAccess historical data using bracket notation: `field[YYYY]`\n\nExamples: `revenue[2023] > 1000000000` or `total_yield[2024] > 0.05`\n\n**Note:** SGX data is annual only — there is no quarterly data.\n</Accordion>\n\n<Accordion title=\"Arithmetic Expressions\">\nPerform calculations within your query on both sides of a condition.\n\nExamples: `earnings[2024] > earnings[2023] * 1.25` or `revenue[2024] / revenue[2023] > 1.5`\n</Accordion>\n\n<Accordion title=\"SGX-Specific Limitations\">\nSome IDX screener features are **not available** for SGX due to data scope:\n\n- **No affiliates or executive shareholdings**. Person and entity searches work through `management_name` and `major_shareholders_name` instead.\n- **No `free_float` field**.\n- **No quarterly data** — only annual fields like `revenue[2024]`.\n- **Coverage caveats**: yearly fields marked `[Big caps only]` are populated only for ~22 large-caps; fields marked `[Banks only]` are populated only for DBS / OCBC / UOB.\n</Accordion>\n\n<Accordion title=\"Available Fields\">\n<AccordionGroup>\n\n<Accordion title=\"Direct Fields (Top-level columns)\">\n**How to Use:** Query these fields directly using standard operators (`=`, `!=`, `>`, `<`, `LIKE`, `IN`). String comparisons are case-insensitive.\n\n<Accordion title=\"Examples\">\n- `where=market_cap > 10000000000`\n- `where=company_name like '%bank%'`\n- `where=sector = 'REIT' and listing_date > '2010-01-01'`\n</Accordion>\n\n- **symbol**: SGX ticker symbol (3-4 characters, e.g. `D05`, `U11`, `Z74`, `TCPD`; accepts optional `.SI` suffix on input, always returned with it)\n- **company_name**: Full registered company name\n- **sector**: SGX sector classification. NB: source data contains duplicate labels (e.g. `Consumer Cyclical` vs `Consumer Cyclicals`, `Financial Services` vs `Financials`) — pending upstream cleanup.\n- **sub_sector**: SGX sub-sector classification (126 distinct values)\n- **market_cap**: Market capitalisation in SGD\n- **volume**: Recent average daily trading volume (shares)\n- **last_close_price**: Most recent close price in SGD\n- **employee_num**: Total number of employees\n- **listing_date**: Date the company was first listed on SGX\n- **eps_current**: Most recent earnings per share in SGD, which can differ from the reported annual figure in `eps[YYYY]`\n- **beta**: Beta vs SGX market\n- **gross_margin**: Gross profit margin (decimal, e.g. 0.45 = 45%)\n- **operating_margin**: Operating profit margin (decimal)\n- **net_profit_margin**: Net profit margin (decimal)\n- **quick_ratio**: Quick ratio (acid test)\n- **current_ratio**: Current ratio\n- **debt_to_equity**: Debt-to-equity ratio\n- **one_year_eps_growth**: 1-year EPS growth (decimal)\n- **one_year_sales_growth**: 1-year sales (revenue) growth (decimal)\n- **forward_dividend**: Forward annual dividend per share in SGD\n- **forward_dividend_yield**: Forward annual dividend yield (decimal)\n- **dividend_ttm**: Trailing-twelve-month dividend per share in SGD\n- **dividend_yield_5y_avg**: 5-year average dividend yield (decimal)\n- **dividend_growth_rate**: Year-over-year dividend growth rate (decimal)\n- **payout_ratio**: Dividend payout ratio (decimal)\n- **change_1d**: 1-day price change (decimal)\n- **change_7d**: 7-day price change (decimal)\n- **change_1m**: 1-month price change (decimal)\n- **change_ytd**: Year-to-date price change (decimal)\n- **change_1y**: 1-year price change (decimal)\n- **change_3y**: 3-year price change (decimal)\n</Accordion>\n\n<Accordion title=\"Array Fields\">\n**How to Use:** Query using the `in` operator to check if any of the provided values exist in the array.\n\n<Accordion title=\"Examples\">\n- `where=tags in ['dividend-yield-ttm-above-5-percent', '52-w-low']`\n- `where=indices in ['STI', 'SGN50N']`\n</Accordion>\n\n- **tags**: Analyst sentiment / classification tags\n- **indices**: SGX index memberships (e.g. `STI`, `SGN50N`); null for non-members. Filter with `in` operator. _(coverage: low (~14%, 81 of 583 SGX companies across 6 indices: STI, SGN50N, SGN50LN, SREITLSP, SGLC40CN, SIMSCI))_\n</Accordion>\n\n<Accordion title=\"JSON Object Fields (Most Recent Data)\">\n**How to Use:** Query as if they were direct fields — the parser automatically extracts the value from the underlying JSON.\n\n<Accordion title=\"Examples\">\n- `where=last_close_price < all_time_high_price * 0.5`\n- `where=ytd_low_date > '2026-06-01'`\n</Accordion>\n\n- **ytd_low_price**: Year-to-date lowest closing price in SGD\n- **ytd_low_date**: Date of the year-to-date lowest closing price\n- **ytd_high_price**: Year-to-date highest closing price in SGD\n- **ytd_high_date**: Date of the year-to-date highest closing price\n- **52_w_low_price**: 52-week lowest closing price in SGD\n- **52_w_low_date**: Date of the 52-week lowest closing price\n- **52_w_high_price**: 52-week highest closing price in SGD\n- **52_w_high_date**: Date of the 52-week highest closing price\n- **90_d_low_price**: 90-day lowest closing price in SGD\n- **90_d_low_date**: Date of the 90-day lowest closing price\n- **90_d_high_price**: 90-day highest closing price in SGD\n- **90_d_high_date**: Date of the 90-day highest closing price\n- **all_time_low_price**: All-time lowest closing price in SGD\n- **all_time_low_date**: Date of the all-time lowest closing price\n- **all_time_high_price**: All-time highest closing price in SGD\n- **all_time_high_date**: Date of the all-time highest closing price\n- **pe_ttm**: Price-to-earnings ratio. TTM label; upstream data is annual until fixed.\n- **pb_mrq**: Price-to-book ratio (most recent quarter)\n- **ps_ttm**: Price-to-sales ratio. TTM label; upstream data is annual until fixed.\n- **dar_mrq**: Debt-to-assets ratio (most recent quarter)\n- **der_mrq**: Debt-to-equity ratio (most recent quarter)\n- **roa_ttm**: Return on assets. TTM label; upstream data is annual until fixed.\n- **roe_ttm**: Return on equity. TTM label; upstream data is annual until fixed.\n- **total_assets_mrq**: Total assets in SGD (most recent quarter)\n- **total_equity_mrq**: Total shareholders equity in SGD (most recent quarter)\n- **total_revenue_mrq**: Total revenue in SGD (most recent quarter)\n- **earnings_mrq**: Net profit/loss in SGD (most recent quarter)\n- **total_liabilities_mrq**: Total liabilities in SGD (most recent quarter)\n- **yearly_mcap_change**: Year-over-year market cap change as a decimal\n</Accordion>\n\n<Accordion title=\"Yearly JSON Fields (Historical & Forecast Data)\">\n**How to Use:** Must use bracket notation `field[YYYY]` to access data for a specific year. Supports all numeric operators, field-to-field comparisons, and arithmetic expressions.\n\n<Accordion title=\"Examples\">\n- `where=revenue[2024] > revenue[2023] * 1.2`\n- `where=total_yield[2024] > 0.05 and eps_growth[2024] > 0.1`\n</Accordion>\n\n- **revenue**: Annual revenue in SGD. Use: `revenue[2024]`.\n- **earnings**: Annual net profit/loss in SGD. Use: `earnings[2024]`.\n- **total_dividend**: Total dividends paid per share for the year (SGD). Use: `total_dividend[2024]`.\n- **total_yield**: Total dividend yield for the year (decimal). Use: `total_yield[2024]`.\n- **eps**: Earnings per share for the year in SGD. Use: `eps[2024]`.\n- **eps_growth**: Year-over-year EPS growth rate (decimal). Use: `eps_growth[2024]`.\n- **pe**: Price-to-earnings ratio for the year. Use: `pe[2024]`.\n- **pb**: Price-to-book ratio for the year. Use: `pb[2024]`.\n- **ps**: Price-to-sales ratio for the year. Use: `ps[2024]`.\n- **pcf**: Price-to-cash-flow ratio for the year. Use: `pcf[2024]`.\n- **peg**: Price/earnings-to-growth ratio for the year. Use: `peg[2024]`.\n- **enterprise_to_ebitda**: Enterprise value to EBITDA for the year. Use: `enterprise_to_ebitda[2024]`.\n- **enterprise_to_revenue**: Enterprise value to revenue for the year. Use: `enterprise_to_revenue[2024]`.\n- **pb_peer_avg**: Peer average price-to-book ratio for the year. Use: `pb_peer_avg[2024]`.\n- **pe_peer_avg**: Peer average price-to-earnings ratio for the year. Use: `pe_peer_avg[2024]`.\n- **ps_peer_avg**: Peer average price-to-sales ratio for the year. Use: `ps_peer_avg[2024]`.\n- **operating_cash_flow**: Operating cash flow in SGD. Use: `operating_cash_flow[2024]`. _(coverage: Big caps only)_\n- **investing_cash_flow**: Investing cash flow in SGD. Use: `investing_cash_flow[2024]`. _(coverage: Big caps only)_\n- **financing_cash_flow**: Financing cash flow in SGD. Use: `financing_cash_flow[2024]`. _(coverage: Big caps only)_\n- **free_cash_flow**: Free cash flow in SGD. Use: `free_cash_flow[2024]`. _(coverage: Big caps only)_\n- **net_cash_flow**: Net cash flow in SGD. Use: `net_cash_flow[2024]`. _(coverage: Big caps only)_\n- **capital_expenditure**: Capital expenditure in SGD. Use: `capital_expenditure[2024]`. _(coverage: Big caps only)_\n- **ebit**: EBIT (earnings before interest and tax) in SGD. Use: `ebit[2024]`. _(coverage: Big caps only)_\n- **ebitda**: EBITDA in SGD. Use: `ebitda[2024]`. _(coverage: Big caps only)_\n- **gross_income**: Gross income in SGD. Use: `gross_income[2024]`. _(coverage: Big caps only)_\n- **cost_of_revenue**: Cost of revenue in SGD. Use: `cost_of_revenue[2024]`. _(coverage: Big caps only)_\n- **operating_income**: Operating income in SGD. Use: `operating_income[2024]`. _(coverage: Big caps only)_\n- **operating_expense**: Operating expense in SGD. Use: `operating_expense[2024]`. _(coverage: Big caps only)_\n- **pretax_income**: Pre-tax income in SGD. Use: `pretax_income[2024]`. _(coverage: Big caps only)_\n- **income_taxes**: Income taxes paid in SGD. Use: `income_taxes[2024]`. _(coverage: Big caps only)_\n- **total_asset**: Total assets in SGD. Use: `total_asset[2024]`. _(coverage: Big caps only)_\n- **total_equity**: Total equity in SGD. Use: `total_equity[2024]`. _(coverage: Big caps only)_\n- **total_liabilities**: Total liabilities in SGD. Use: `total_liabilities[2024]`. _(coverage: Big caps only)_\n- **working_capital**: Working capital in SGD. Use: `working_capital[2024]`. _(coverage: Big caps only)_\n- **total_current_asset**: Total current assets in SGD. Use: `total_current_asset[2024]`. _(coverage: Big caps only)_\n- **total_non_current_asset**: Total non-current assets in SGD. Use: `total_non_current_asset[2024]`. _(coverage: Big caps only)_\n- **net_interest_income**: Net interest income in SGD. Use: `net_interest_income[2024]`. _(coverage: Banks only)_\n- **interest_income**: Total interest income in SGD. Use: `interest_income[2024]`. _(coverage: Banks only)_\n- **interest_expense**: Total interest expense in SGD. Use: `interest_expense[2024]`. _(coverage: Banks only)_\n- **net_fee_and_commission_income**: Net fee and commission income in SGD. Use: `net_fee_and_commission_income[2024]`. _(coverage: Banks only)_\n- **net_trading_income**: Net trading income in SGD. Use: `net_trading_income[2024]`. _(coverage: Banks only)_\n- **net_loan**: Net loans outstanding in SGD. Use: `net_loan[2024]`. _(coverage: Banks only)_\n- **gross_loan**: Gross loans outstanding in SGD. Use: `gross_loan[2024]`. _(coverage: Banks only)_\n- **total_deposit**: Total customer deposits in SGD. Use: `total_deposit[2024]`. _(coverage: Banks only)_\n- **core_capital_tier1**: Core capital (Tier 1) in SGD. Use: `core_capital_tier1[2024]`. _(coverage: Banks only)_\n- **total_risk_weighted_asset**: Total risk-weighted assets in SGD. Use: `total_risk_weighted_asset[2024]`. _(coverage: Banks only)_\n</Accordion>\n\n<Accordion title=\"JSON List Fields\">\n**How to Use:** The query checks if **any** object in the list matches the condition. Use `=` or `like` for strings, numeric operators for numbers.\n\n<Accordion title=\"Examples\">\n- `where=major_shareholders_name like '%Temasek%' and major_shareholders_share_percentage > 0.1`\n- `where=management_position like '%Chief Executive%'`\n</Accordion>\n\n- **management_name**: Filter by the name of a current director or executive. Use `like` operator.\n- **management_position**: Filter by the position or title of a current director or executive. Use `like` operator.\n- **major_shareholders_name**: Filter by major shareholder name. Use `like` operator.\n- **major_shareholders_share_value**: Filter by major shareholder share value in SGD.\n- **major_shareholders_share_amount**: Filter by major shareholder number of shares.\n- **major_shareholders_share_percentage**: Filter by major shareholder ownership percentage.\n</Accordion>\n\n</AccordionGroup>\n</Accordion>\n\n<Info>Costs 1 API credit for structured queries. Using the natural-language `?q=` parameter costs 3 API credits.</Info>",
                 "summary": "SGX Companies Screener",
                 "parameters": [
                     {
@@ -12266,7 +12386,7 @@
         "/v2/sgx/company/report/": {
             "get": {
                 "operationId": "sgx_company_report_retrieve",
-                "description": "<Note>SGX symbol: 3-4 characters (letters or digits), optionally followed by `.SI` (case-insensitive) on input. E.g. `D05`, `U11`, `Z74`. Output always carries the `.SI` suffix.</Note>\n\nUse `sections` to fetch only the data you need and reduce response size.\n\n<Accordion title=\"Available sections\">\n- **overview**: Market cap, volume, sector, sub-sector, price changes (1d/7d/1m/1y/3y/ytd), all-time price highs/lows, listing date, registered address and website\n- **valuation**: PE, PS, PCF, PB ratios, historical yearly valuation and peer averages\n- **financials**: Historical revenue and earnings by year, EPS along with its yearly history and growth, margins, ratios\n- **dividend**: Dividend yield, growth rate, payout ratio, historical dividends and any announced upcoming dividends\n- **management**: Current directors and executives with their position, age and appointment date, together with former officers and the date they stepped down\n- **ownership**: Major shareholders with their share count, ownership percentage and holding value in SGD\n</Accordion>\n\n<Info>Costs 1 API credit per requested section. Default behavior (all 6 sections) consumes 6 credits.</Info>",
+                "description": "<Note>SGX symbol: 3-4 characters (letters or digits), optionally followed by `.SI` (case-insensitive) on input. E.g. `D05`, `U11`, `Z74`. Output always carries the `.SI` suffix.</Note>\n\nUse `sections` to fetch only the data you need and reduce response size.\n\n<Accordion title=\"Available sections\">\n- **overview**: Market cap, volume, sector, sub-sector, index memberships, price changes (1d/7d/1m/1y/3y/ytd), all-time price highs/lows, listing date, registered address and website\n- **valuation**: PE, PS, PCF, PB ratios, historical yearly valuation and peer averages\n- **financials**: Historical revenue and earnings by year, EPS along with its yearly history and growth, margins, ratios\n- **dividend**: Dividend yield, growth rate, payout ratio, historical dividends and any announced upcoming dividends\n- **management**: Current directors and executives with their position, age and appointment date, together with former officers and the date they stepped down\n- **ownership**: Major shareholders with their share count, ownership percentage and holding value in SGD\n</Accordion>\n\n<Info>Costs 1 API credit per requested section. Default behavior (all 6 sections) consumes 6 credits.</Info>",
                 "summary": "Full company report for an SGX-listed symbol",
                 "parameters": [
                     {
@@ -12364,6 +12484,9 @@
                                                 "sub_sector": "Banks & Credit Services",
                                                 "tags": [
                                                     "top-90d-transaction-value"
+                                                ],
+                                                "indices": [
+                                                    "STI"
                                                 ],
                                                 "last_close_price": 74.21,
                                                 "change_1d": -0.003089736700698549,
@@ -12636,7 +12759,7 @@
         "/v2/sgx/company/report/{symbol}/": {
             "get": {
                 "operationId": "sgx_company_report_retrieve_2",
-                "description": "<Note>SGX symbol: 3-4 characters (letters or digits), optionally followed by `.SI` (case-insensitive) on input. E.g. `D05`, `U11`, `Z74`. Output always carries the `.SI` suffix.</Note>\n\nUse `sections` to fetch only the data you need and reduce response size.\n\n<Accordion title=\"Available sections\">\n- **overview**: Market cap, volume, sector, sub-sector, price changes (1d/7d/1m/1y/3y/ytd), all-time price highs/lows, listing date, registered address and website\n- **valuation**: PE, PS, PCF, PB ratios, historical yearly valuation and peer averages\n- **financials**: Historical revenue and earnings by year, EPS along with its yearly history and growth, margins, ratios\n- **dividend**: Dividend yield, growth rate, payout ratio, historical dividends and any announced upcoming dividends\n- **management**: Current directors and executives with their position, age and appointment date, together with former officers and the date they stepped down\n- **ownership**: Major shareholders with their share count, ownership percentage and holding value in SGD\n</Accordion>\n\n<Info>Costs 1 API credit per requested section. Default behavior (all 6 sections) consumes 6 credits.</Info>",
+                "description": "<Note>SGX symbol: 3-4 characters (letters or digits), optionally followed by `.SI` (case-insensitive) on input. E.g. `D05`, `U11`, `Z74`. Output always carries the `.SI` suffix.</Note>\n\nUse `sections` to fetch only the data you need and reduce response size.\n\n<Accordion title=\"Available sections\">\n- **overview**: Market cap, volume, sector, sub-sector, index memberships, price changes (1d/7d/1m/1y/3y/ytd), all-time price highs/lows, listing date, registered address and website\n- **valuation**: PE, PS, PCF, PB ratios, historical yearly valuation and peer averages\n- **financials**: Historical revenue and earnings by year, EPS along with its yearly history and growth, margins, ratios\n- **dividend**: Dividend yield, growth rate, payout ratio, historical dividends and any announced upcoming dividends\n- **management**: Current directors and executives with their position, age and appointment date, together with former officers and the date they stepped down\n- **ownership**: Major shareholders with their share count, ownership percentage and holding value in SGD\n</Accordion>\n\n<Info>Costs 1 API credit per requested section. Default behavior (all 6 sections) consumes 6 credits.</Info>",
                 "summary": "Full company report for an SGX-listed symbol",
                 "parameters": [
                     {
@@ -12734,6 +12857,9 @@
                                                 "sub_sector": "Banks & Credit Services",
                                                 "tags": [
                                                     "top-90d-transaction-value"
+                                                ],
+                                                "indices": [
+                                                    "STI"
                                                 ],
                                                 "last_close_price": 74.21,
                                                 "change_1d": -0.003089736700698549,
@@ -15256,6 +15382,131 @@
                 }
             }
         },
+        "/v2/sgx/total/": {
+            "get": {
+                "operationId": "sgx_total_retrieve",
+                "description": "<Note>Earliest available data is from **January 4, 2021**. Requests starting before **January 1, 2021** return 400.</Note>\n\n<Note>Days with missing per-stock market caps are forward-filled from the last known cap.</Note>\n\n<Note>Duplicate listings, depository receipts and stocks that have never traded are not counted.</Note>\n\n<Note>Date range: defaults to last 30 days. Max window 90 days; wider ranges are clamped to the most recent 90 days ending at `end`. Future `end` dates return 400.</Note>\n\n<Info>Costs 1 API credit.</Info>",
+                "summary": "SGX Market Summary",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "start",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Start date in `YYYY-MM-DD` format. Earliest valid: `2021-01-01`. Defaults to 30 days before `end`. Wider ranges are clamped to the most recent 90 days.",
+                        "examples": {
+                            "Example": {
+                                "value": "2021-01-01"
+                            }
+                        },
+                        "x-max-days": 90
+                    },
+                    {
+                        "in": "query",
+                        "name": "end",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "End date in `YYYY-MM-DD` format. Defaults to today. Future dates return 400.",
+                        "examples": {
+                            "Example": {
+                                "value": "2025-05-14"
+                            }
+                        }
+                    }
+                ],
+                "tags": [
+                    "SGX - Transaction Data"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/SGXTotalItem"
+                                    }
+                                },
+                                "examples": {
+                                    "SGXTotalMarketCap": {
+                                        "value": [
+                                            {
+                                                "date": "2026-12-14",
+                                                "sgx_total_market_cap": 1103639291984
+                                            }
+                                        ],
+                                        "summary": "SGX total market cap",
+                                        "x-example-request": {
+                                            "method": "GET",
+                                            "path": "/v2/sgx/total/",
+                                            "url": "https://api.sectors.app/v2/sgx/total/"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Array of daily SGX total market cap records."
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                },
+                                "examples": {
+                                    "TooEarly": {
+                                        "value": {
+                                            "error": "BAD_REQUEST",
+                                            "message": "Starting date must not be earlier than January 1, 2021."
+                                        },
+                                        "summary": "Too early"
+                                    },
+                                    "InvalidFormat": {
+                                        "value": {
+                                            "error": "BAD_REQUEST",
+                                            "message": "Use a valid date format of YYYY-MM-DD."
+                                        },
+                                        "summary": "Invalid format"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Invalid date range."
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                },
+                                "examples": {
+                                    "RateLimit": {
+                                        "value": {
+                                            "error": "RATE_LIMIT_EXCEEDED",
+                                            "message": "Rate limit exceeded. Consider upgrading."
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Rate limit exceeded."
+                    }
+                },
+                "x-mdx-path": "v2/singapore/transaction/total",
+                "x-playground-summary": "Total SGX market capitalisation over time.",
+                "x-mint": {
+                    "metadata": {
+                        "sidebarTitle": "SGX Market Summary",
+                        "title": "SGX Total Market Cap API (Historical)",
+                        "description": "Size the Singapore stock market over time, measure SGX growth or drawdowns, and benchmark portfolio exposure against total market cap."
+                    }
+                }
+            }
+        },
         "/v2/subindustries/": {
             "get": {
                 "operationId": "subindustries_list",
@@ -17079,16 +17330,26 @@
                         "format": "date",
                         "description": "Price date (monthly)."
                     },
-                    "price_usd_per_ton": {
+                    "price": {
                         "type": "number",
                         "format": "double",
-                        "description": "Price in USD per metric ton."
+                        "description": "Price, in `currency` per `price_unit`."
+                    },
+                    "currency": {
+                        "type": "string",
+                        "description": "Currency of `price` (e.g. `USD`)."
+                    },
+                    "price_unit": {
+                        "type": "string",
+                        "description": "What one `price` is per: `t` (tonne), `dmt` (dry metric tonne), `dmtu` (dry metric tonne unit), `wmt` (wet metric tonne) or `troy_oz` (troy ounce)."
                     }
                 },
                 "required": [
+                    "currency",
                     "date",
                     "name",
-                    "price_usd_per_ton"
+                    "price",
+                    "price_unit"
                 ]
             },
             "CompanyRevenueSegments": {
@@ -17956,39 +18217,44 @@
                         "description": "Commodity type."
                     },
                     "resources_reserves": {
-                        "type": "number",
-                        "format": "double",
+                        "type": "object",
+                        "additionalProperties": {},
                         "nullable": true,
-                        "description": "Total resources/reserves."
+                        "description": "Coal only. Proved reserves by year, then by coal category: `{year: {category: value}}`, in `resources_reserves_unit`. The categories are the Energy Institute's two: `anthracite_and_bituminous` and `sub_bituminous_and_lignite`."
                     },
                     "resources_reserves_share": {
-                        "type": "number",
-                        "format": "double",
+                        "type": "object",
+                        "additionalProperties": {},
                         "nullable": true,
-                        "description": "Share of global resources/reserves (%)."
+                        "description": "Coal only. Share (%) of world proved reserves in the same category: `{year: {category: percent}}`."
                     },
                     "resources_reserves_unit": {
                         "type": "string",
-                        "description": "Unit for resources/reserves (e.g. ton)."
+                        "nullable": true,
+                        "description": "`Mt` for coal, `null` for other commodities."
                     },
                     "export_import_usd": {
                         "type": "object",
                         "additionalProperties": {},
-                        "description": "Trade data keyed by year: `{year: {export, import}}`."
+                        "nullable": true,
+                        "description": "Coal only. Trade value in USD by year: `{year: {export, import}}`."
                     },
                     "production_volume": {
                         "type": "object",
                         "additionalProperties": {},
-                        "description": "Production volume keyed by year."
+                        "nullable": true,
+                        "description": "Mine production by year: `{year: value}`, in `production_volume_unit`."
                     },
                     "production_share": {
                         "type": "object",
                         "additionalProperties": {},
-                        "description": "Production share (%) keyed by year."
+                        "nullable": true,
+                        "description": "Share (%) of world production by year: `{year: percent}`."
                     },
                     "production_volume_unit": {
                         "type": "string",
-                        "description": "Unit for production volume (e.g. ton)."
+                        "nullable": true,
+                        "description": "Unit for production volume: `Mt`, `kt` or `t`."
                     }
                 },
                 "required": [
@@ -19028,7 +19294,7 @@
                     "data": {
                         "type": "object",
                         "additionalProperties": {},
-                        "description": "Financial data object with assets, revenue, profit in USD millions."
+                        "description": "Financial data object with assets, revenue, profit in US dollars."
                     }
                 },
                 "required": [
@@ -19573,7 +19839,7 @@
                     "cnc": {
                         "type": "string",
                         "nullable": true,
-                        "description": "Clear & Clean status."
+                        "description": "Clear & Clean (CNC) status from ESDM, e.g. `CNC`, `CNC-1`, `CNC-27`. The number is the ESDM announcement round."
                     },
                     "generation": {
                         "type": "string",
@@ -19714,9 +19980,18 @@
                     "slug": {
                         "type": "string",
                         "description": "Mining site slug."
+                    },
+                    "available_records": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": {}
+                        },
+                        "description": "Every record under this slug as `{year, commodity_type, company_slug}`, latest year first. Pass those values as query params to fetch a different one."
                     }
                 },
                 "required": [
+                    "available_records",
                     "commodity_type",
                     "company_name",
                     "company_slug",
@@ -19777,7 +20052,7 @@
                     },
                     "unit": {
                         "type": "string",
-                        "description": "Production unit (e.g. Mt, Kg)."
+                        "description": "Production unit: `Mt` (coal, nickel), `kt` (copper) or `koz` (gold)."
                     },
                     "strip_ratio": {
                         "type": "number",
@@ -20317,7 +20592,11 @@
                     "data": {
                         "type": "object",
                         "additionalProperties": {},
-                        "description": "Nested data: `{year: {commodity: {exploration_target, total_inventory, resources, reserves, unit}}}`."
+                        "description": "`{year: {commodity: {key: value}}}`. Keys end in their unit: `_Mt` for coal, `_kt` for metals (see above)."
+                    },
+                    "message": {
+                        "type": "string",
+                        "description": "Only present when `year` or `commodity_type` matched nothing; `data` is then `{}`."
                     }
                 },
                 "required": [
@@ -20475,6 +20754,24 @@
                     "company_name",
                     "revenue",
                     "symbol"
+                ]
+            },
+            "SGXTotalItem": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date",
+                        "description": "Trading date."
+                    },
+                    "sgx_total_market_cap": {
+                        "type": "integer",
+                        "description": "Total SGX market cap in SGD."
+                    }
+                },
+                "required": [
+                    "date",
+                    "sgx_total_market_cap"
                 ]
             },
             "SalesDestinationResponse": {
@@ -21944,17 +22241,17 @@
                         "type": "number",
                         "format": "double",
                         "nullable": true,
-                        "description": "Previous year production volume."
+                        "description": "Production volume for `year - 1`. `null` when that year has no data."
                     },
                     "unit": {
                         "type": "string",
-                        "description": "Production unit (e.g. Mt, Kg)."
+                        "description": "Production unit: `Mt` (coal, nickel ore), `kt` (copper concentrate) or `t` (gold)."
                     },
                     "yoy_change_percent": {
                         "type": "number",
                         "format": "double",
                         "nullable": true,
-                        "description": "Year-over-year change (%)."
+                        "description": "Change (%) from `year - 1`. `null` when that year has no data."
                     }
                 },
                 "required": [

@@ -5,11 +5,19 @@ sidebarTitle: Index Daily Transaction Data
 description: Benchmark a portfolio against the IHSG, LQ45 or Kompas100, or chart Indonesian market trends, with IDX index history going back to 2019.
 ---
 
-<Note>Earliest available data is from **January 2, 2019**.</Note>
+<Note>Earliest available data is from **January 2, 2019**, or **January 4, 2021** for `spx` and `ndx`.</Note>
 
 <Accordion title="Available index codes">
-`ftse`, `idx30`, `idxbumn20`, `idxesgl`, `idxg30`, `idxhidiv20`, `idxq30`, `idxv30`, `ihsg`, `jii70`, `kompas100`, `lq45`, `sminfra18`, `srikehati`, `sti`, `economic30`, `idxvesta28`
+IDX: `ftse`, `idx30`, `idxbumn20`, `idxesgl`, `idxg30`, `idxhidiv20`, `idxq30`, `idxv30`, `ihsg`, `jii70`, `kompas100`, `lq45`, `sminfra18`, `srikehati`, `economic30`, `idxvesta28`
+
+SGX: `sti` (Straits Times Index), `sgn50n` (iEdge Singapore Next 50 Index (NTR)), `sgn50ln` (iEdge Singapore Next 50 Liquidity Weighted Index (NTR))
+
+KLSE: `klse` (Bursa Malaysia)
+
+US: `spx` (S&P 500), `ndx` (Nasdaq-100)
 </Accordion>
+
+<Note>For a whole market in one call, use [Index Daily Universe](https://docs.sectors.app/api-references/v2/indonesia/transaction/index-daily-universe) with `market=idx` (default), `market=sgx`, `market=klse`, or `market=us`.</Note>
 
 <Note>Date range: defaults to last 30 days. Max window 90 days; wider ranges are clamped to the most recent 90 days ending at `end`. Future `end` dates return 400.</Note>
 

@@ -1,0 +1,16 @@
+---
+title: SGX Total Market Cap API (Historical)
+sidebarTitle: SGX Market Summary
+description: Size the Singapore stock market over time, measure SGX growth or drawdowns, and benchmark portfolio exposure against total market cap.
+openapi: GET /v2/sgx/total/
+---
+
+<Note>Earliest available data is from **January 4, 2021**. Requests starting before **January 1, 2021** return 400.</Note>
+
+<Note>Days with missing per-stock market caps are forward-filled from the last known cap.</Note>
+
+<Note>Duplicate listings, depository receipts and stocks that have never traded are not counted.</Note>
+
+<Note>Date range: defaults to last 30 days. Max window 90 days; wider ranges are clamped to the most recent 90 days ending at `end`. Future `end` dates return 400.</Note>
+
+<Info>Costs 1 API credit.</Info>

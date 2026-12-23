@@ -170,7 +170,8 @@
                       "api-references/v2/singapore/transaction/share-buybacks",
                       "api-references/v2/singapore/transaction/close",
                       "api-references/v2/singapore/transaction/daily",
-                      "api-references/v2/singapore/transaction/short-sell"
+                      "api-references/v2/singapore/transaction/short-sell",
+                      "api-references/v2/singapore/transaction/total"
                     ]
                   },
                   {
